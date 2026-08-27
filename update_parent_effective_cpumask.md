@@ -1,3 +1,4 @@
+```
 [  387.129678] ------------[ cut here ]------------                                                                                                                                                                                                    
 [  387.130591] WARNING: CPU: 0 PID: 5707 at kernel/cgroup/cpuset.c:2195 update_parent_effective_cpumask+0x71b/0x9d0                                                                                                                                    
 [  387.132348] Modules linked in: crct10dif_pclmul(E) crc32_pclmul(E) crc32c_intel(E) ghash_clmulni_intel(E) sha512_ssse3(E) sr_mod(E) cdrom(E) serio_raw(E)                                                                                           
@@ -59,3 +60,4 @@
 [  387.197541] RBP: ffff8ea9cfb79000 R08: ffff8ea9cf9cb2e0 R09: 0000000000000001
 [  387.198761] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8ea9d8340400
 [  387.199978] R13: ffffd1d3840bbd58 R14: 0000000000000002 R15: 00000000ffffffff
+```
