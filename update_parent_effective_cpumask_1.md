@@ -1,3 +1,4 @@
+```
 [    0.000000] Linux version 6.6.0+ (root@localhost.localdomain) (gcc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3), GNU ld (GNU Binutils) 2.41) #1 SMP Wed Aug 19 01:35:53 CST 2026
 [    0.000000] Command line: console=ttyS0 root=/dev/vda2 rw crashkernel=512M systemd.unified_cgroup_hierarchy=1 dynamic_affinity=enable
 [    0.000000] BIOS-provided physical RAM map:
@@ -1666,3 +1667,4 @@
 [  387.218140] R13: 00007f6da0aef5c0 R14: 00007f6da0aecf40 R15: 000056366a6b6790
 [  387.219363]  </TASK>
 [  387.221709] kexec: Bye!
+```
