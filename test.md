@@ -1,3 +1,4 @@
+```
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Test: CFS bandwidth throttle limbo list fairness
@@ -21,7 +22,7 @@
  *
  * Usage: ./test_throttle_limbo_fairness [nr_workers] [cpu]
  *
- * Requires: root, cgroup v2 with cpu controller
+ * Requires: root, cgroup v1 with cpu controller
  */
 
 #define _GNU_SOURCE
@@ -39,7 +40,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define CGROUP_ROOT	"/sys/fs/cgroup"
+#define CGROUP_ROOT	"/sys/fs/cgroup/cpu"
 #define TEST_CG_NAME	"test_throttle_limbo"
 #define DEFAULT_NR_WORKERS 8
 #define QUOTA_US	100		/* 100us quota per 100ms period */
@@ -139,12 +140,15 @@ static int setup_cgroup(char *cg_path, size_t len)
 	snprintf(cg_path, len, "%s/%s", CGROUP_ROOT, TEST_CG_NAME);
 	mkdir(cg_path, 0755);
 
-	snprintf(buf, sizeof(buf), "%s/cgroup.subtree_control", CGROUP_ROOT);
-	cg_write(buf, "+cpu");
+	snprintf(buf, sizeof(buf), "%s/cpu.cfs_period_us", cg_path);
+	if (cg_write(buf, "%d", PERIOD_US)) {
+		perror("write cpu.cfs_period_us");
+		return -1;
+	}
 
-	snprintf(buf, sizeof(buf), "%s/cpu.max", cg_path);
-	if (cg_write(buf, "%d %d", QUOTA_US, PERIOD_US)) {
-		perror("write cpu.max");
+	snprintf(buf, sizeof(buf), "%s/cpu.cfs_quota_us", cg_path);
+	if (cg_write(buf, "%d", QUOTA_US)) {
+		perror("write cpu.cfs_quota_us");
 		return -1;
 	}
 	return 0;
@@ -154,7 +158,7 @@ static void migrate_task(const char *cg_path, pid_t pid)
 {
 	char buf[PATH_MAX + 64];
 
-	snprintf(buf, sizeof(buf), "%s/cgroup.procs", cg_path);
+	snprintf(buf, sizeof(buf), "%s/tasks", cg_path);
 	cg_write(buf, "%d", pid);
 }
 
@@ -164,7 +168,7 @@ static void cleanup_cgroup(const char *cg_path)
 	FILE *f;
 	pid_t pid;
 
-	snprintf(buf, sizeof(buf), "%s/cgroup.procs", cg_path);
+	snprintf(buf, sizeof(buf), "%s/tasks", cg_path);
 	f = fopen(buf, "r");
 	if (f) {
 		while (fscanf(f, "%d", &pid) == 1)
@@ -173,8 +177,8 @@ static void cleanup_cgroup(const char *cg_path)
 	}
 	usleep(50000);
 
-	snprintf(buf, sizeof(buf), "%s/cpu.max", cg_path);
-	cg_write(buf, "max %d", PERIOD_US);
+	snprintf(buf, sizeof(buf), "%s/cpu.cfs_quota_us", cg_path);
+	cg_write(buf, "-1");
 	rmdir(cg_path);
 }
 
@@ -422,7 +426,7 @@ int main(int argc, char *argv[])
 	printf("Expected: LIFO limbo list → last-migrated wakes first (tau ≈ -1)\n");
 
 	if (setup_cgroup(cg_path, sizeof(cg_path))) {
-		fprintf(stderr, "Failed to setup cgroup. Need root? cgroup v2?\n");
+		fprintf(stderr, "Failed to setup cgroup. Need root? cgroup v1 cpu controller?\n");
 		return 1;
 	}
 
@@ -453,3 +457,5 @@ int main(int argc, char *argv[])
 	cleanup_cgroup(cg_path);
 	return ret;
 }
+
+```
